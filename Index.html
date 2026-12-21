@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5BFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adedonha">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2748%27 fill=%27%232F5BFF%27/%3E%3Ctext x=%2750%27 y=%2766%27 font-size=%2750%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23fff%27 font-family=%27Arial%27%3EA%3C/text%3E%3C/svg%3E">
+<title>Roleta de Adedonha</title>
+<style>
+:root{--bg:#EEF2FB;--ink:#12214A;--mut:#5F6D91;--bd:#D3DBEF;--acc:#FFC93C;--onacc:#12214A;--btn:#2F5BFF;--onbtn:#fff;--w0:#2F5BFF;--w1:#1B2E73;--hub:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1530;--ink:#EAF0FF;--mut:#98A5CA;--bd:#2A3A72;--btn:#6C8BFF;--onbtn:#0D1530;--w0:#4A6CFF;--w1:#27388A;--hub:#16224A;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+header{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:1.3rem}
+#rodada{color:var(--mut)}
+.roda{--d:min(84vw,36vh,400px);position:relative;width:var(--d);height:var(--d);margin-top:18px}
+.ponteiro{position:absolute;z-index:2;top:-14px;left:50%;margin-left:-15px;border:15px solid transparent;border-top:28px solid var(--acc);border-bottom:0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+svg{width:100%;height:100%;display:block}
+.anel{fill:var(--ink)}
+g path{stroke:var(--bg);stroke-width:.6}
+.w0 path{fill:var(--w0)}.w1 path{fill:var(--w1)}
+text{fill:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px}
+.usada path{fill:var(--bd)}.usada text{fill:var(--mut);opacity:.6}
+.sel path{fill:var(--acc);stroke:var(--ink);stroke-width:1.2}
+.sel text{fill:var(--onacc);font-size:18px}
+#hub{position:absolute;inset:34%;border-radius:50%;background:var(--hub);border:5px solid var(--acc);display:grid;place-items:center;font-weight:800;line-height:1;font-size:calc(var(--d)*.2)}
+#msg{margin:0;text-align:center;max-width:32ch;min-height:2.6em}
+#usadas{margin:0;color:var(--mut);text-align:center;min-height:1.2em}
+.cols{width:100%;max-width:460px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;min-height:4.6rem}
+.col{padding:8px 14px;border-radius:999px;background:var(--w0);color:#fff;font-weight:700;line-height:1.2;text-align:center}
+.col.vai{background:var(--bd);color:var(--mut);font-weight:500}
+.acoes{width:100%;max-width:460px;display:grid;gap:10px}
+.btn{font:inherit;font-weight:700;font-size:1.25rem;padding:16px 20px;border-radius:16px;border:2px solid transparent;background:var(--btn);color:var(--onbtn);width:100%;cursor:pointer}
+.btn.encerrar{background:var(--ink);color:var(--bg)}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--bd)}
+.btn:disabled{opacity:.4;cursor:default}
+.extras{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;color:var(--mut)}
+.link{font:inherit;background:none;border:0;color:var(--mut);text-decoration:underline;padding:0;cursor:pointer}
+select{font:inherit;max-width:60vw}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.tempo{width:100%;max-width:460px;display:grid;gap:8px;justify-items:center}
+#cron{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#cron.alerta{color:#E8590C;animation:pisca 1s steps(2,start) infinite}
+#cron.final{color:#D00000;font-size:4.2rem;animation:pisca .5s steps(2,start) infinite}
+@keyframes pisca{to{visibility:hidden}}
+</style>
+</head>
+<body>
+<noscript><p style="max-width:32ch;text-align:center;font-weight:700;color:#E8590C">Este visualizador não executa o jogo. Abra este arquivo no Chrome, Firefox ou Samsung Internet.</p></noscript>
+<header><h1>Roleta de Adedonha</h1><span id="rodada"></span></header>
+<section id="cols" class="cols" aria-live="polite"></section>
+<div class="roda">
+  <i class="ponteiro"></i>
+  <svg id="svg" viewBox="-104 -104 208 208" aria-hidden="true"></svg>
+  <div id="hub" aria-live="polite">?</div>
+</div>
+<p id="msg"></p>
+<p id="usadas"></p>
+<div class="acoes">
+  <button id="principal" class="btn">Girar roleta</button>
+  <button id="repetir" class="btn sec" disabled>🔊 Repetir a voz</button>
+</div>
+<div class="tempo"><span id="cron">03:00</span><button id="tbtn" class="btn sec">▶ Iniciar 3 min</button></div>
+<div class="extras">
+  <label>Colunas por rodada <select id="qtd"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+  <label><input type="checkbox" id="kwy"> Tirar K, W e Y</label>
+  <label id="vozbox" hidden>Voz <select id="voz"></select></label>
+  <button id="reiniciar" class="link">Reiniciar jogo</button>
+</div>
+<script>
+const ALF='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const NOMES={A:'A',B:'Bê',C:'Cê',D:'Dê',E:'É',F:'Éfe',G:'Gê',H:'Agá',I:'I',J:'Jota',K:'Cá',L:'Éle',M:'Ême',N:'Êne',O:'Ó',P:'Pê',Q:'Quê',R:'Érre',S:'Ésse',T:'Tê',U:'U',V:'Vê',W:'Dáblio',X:'Xis',Y:'Ípsilon',Z:'Zê'};
+const $=id=>document.getElementById(id),svg=$('svg');
+const COLUNAS=['Nome de pessoa','Vegetal','Animal','O que tem dentro de casa','País','Fruta'];
+let letras=ALF,usadas=[],atual=null,girando=false,sorteando=false,cols=[],tcol=0,rot=0,giro=0;
+
+function construir(){
+  const p=360/letras.length,R=98;
+  let h='<circle class="anel" r="101"/>';
+  letras.forEach((l,i)=>{
+    const a=(i-.5)*p*Math.PI/180,b=(i+.5)*p*Math.PI/180;
+    h+='<g id="g'+l+'"><path d="M0 0L'+(R*Math.sin(a)).toFixed(2)+' '+(-R*Math.cos(a)).toFixed(2)+'A'+R+' '+R+' 0 0 1 '+(R*Math.sin(b)).toFixed(2)+' '+(-R*Math.cos(b)).toFixed(2)+'Z"/><text transform="rotate('+(i*p).toFixed(2)+') translate(0 -80)" text-anchor="middle" dominant-baseline="central">'+l+'</text></g>';
+  });
+  svg.innerHTML=h;
+}
+
+function vozes(){const s=window.speechSynthesis;return s?s.getVoices().filter(v=>/^pt/i.test(v.lang)):[]}
+function melhor(vs){
+  const br=vs.filter(v=>/pt[-_]BR/i.test(v.lang)),base=br.length?br:vs;
+  return base.find(v=>/natural|neural|online|google|luciana|francisca|thalita|antonio|camila|vitoria|felipe/i.test(v.name))||base[0]||null;
+}
+function carregarVozes(){
+  const vs=vozes(),sel=$('voz'),m=melhor(vs);
+  sel.options.length=0;
+  vs.forEach((v,i)=>sel.add(new Option(v.name,i)));
+  if(m)sel.value=vs.indexOf(m);
+  $('vozbox').hidden=vs.length<2;
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=carregarVozes;
+
+const lista=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0];
+function falar(l){dizer('Letra '+NOMES[l])}
+function dizer(t){
+  const s=window.speechSynthesis;
+  if(!s||!window.SpeechSynthesisUtterance){$('msg').textContent='Este navegador não tem voz disponível.';return}
+  s.cancel();
+  const vs=vozes(),v=vs[$('voz').value]||melhor(vs);
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=v?v.lang:'pt-BR';u.rate=.9;u.volume=1;
+  if(v)u.voice=v;
+  s.speak(u);
+}
+
+function desenhar(){
+  const fim=!atual&&!girando&&!sorteando&&!cols.length&&usadas.length===letras.length;
+  letras.forEach((l,i)=>$('g'+l).setAttribute('class','w'+i%2+(l===atual?' sel':usadas.includes(l)?' usada':'')));
+  $('hub').textContent=atual||(girando?'…':'?');
+  $('rodada').textContent=fim?'Fim de jogo':'Rodada '+(usadas.length+1);
+  $('msg').textContent=sorteando?'Sorteando as colunas…':girando?'Girando…':atual?'Letra '+atual+' sorteada. Ela fica em destaque até você encerrar a rodada.':cols.length===+$('qtd').value?'Colunas definidas. Toque em Girar roleta para sortear a letra.':fim?'Todas as letras já saíram.':'Toque em Sortear colunas para começar a rodada.';
+  $('usadas').textContent=usadas.length?'Já saíram: '+usadas.join(' · '):'';
+  const b=$('principal');
+  b.textContent=sorteando?'Sorteando…':girando?'Girando…':atual?'Encerrar rodada':fim?'Novo jogo':cols.length===+$('qtd').value?'Girar roleta':cols.length?'Sortear próxima coluna':'Sortear colunas';
+  b.disabled=girando||sorteando;
+  b.classList.toggle('encerrar',!!atual);
+  $('repetir').disabled=!(atual||cols.length)||girando||sorteando;
+  if(!sorteando){const box=$('cols');box.innerHTML='';cols.forEach(c=>{const e=document.createElement('span');e.className='col';e.textContent=c;box.appendChild(e)})}
+}
+
+function sortearColunas(){
+  const n=+$('qtd').value;
+  const rest=COLUNAS.filter(c=>!cols.includes(c));
+  const c=rest[Math.floor(Math.random()*rest.length)];
+  sorteando=true;desenhar();
+  const box=$('cols'),id=++giro,tr=matchMedia('(prefers-reduced-motion:reduce)').matches?.3:1;
+  const e=document.createElement('span');e.className='col vai';box.appendChild(e);
+  clearInterval(tcol);
+  tcol=setInterval(()=>{e.textContent=COLUNAS[Math.floor(Math.random()*COLUNAS.length)]},90);
+  setTimeout(()=>{clearInterval(tcol);if(id!==giro)return;sorteando=false;cols=[...cols,c];desenhar();if(cols.length===n)dizer('Colunas da rodada: '+lista(cols))},900*tr);
+}
+$('principal').onclick=()=>{
+  if(girando||sorteando)return;
+  manterTela();
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  if(atual){usadas.push(atual);atual=null;cols=[];if(window.speechSynthesis)speechSynthesis.cancel();desenhar();return}
+  if(usadas.length===letras.length){usadas=[];desenhar();return}
+  if(cols.length<+$('qtd').value){sortearColunas();return}
+  const r=letras.filter(l=>!usadas.includes(l)),l=r[Math.floor(Math.random()*r.length)];
+  const p=360/letras.length,i=letras.indexOf(l),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:5;
+  rot+=1800+((-i*p-rot)%360+360)%360+(Math.random()-.5)*p*.6;
+  svg.style.transition='transform '+dur+'s cubic-bezier(.15,.65,.12,1)';
+  svg.style.transform='rotate('+rot+'deg)';
+  girando=true;
+  const id=++giro;
+  desenhar();
+  setTimeout(()=>{if(id!==giro)return;girando=false;atual=l;desenhar();vibrar(200);falar(l)},dur*1000+200);
+};
+$('repetir').onclick=()=>{if(atual)dizer('Colunas: '+lista(cols)+'. Letra '+NOMES[atual]);else if(cols.length)dizer('Colunas da rodada: '+lista(cols))};
+
+function reiniciar(){
+  giro++;clearInterval(tcol);zerarTempo();girando=false;sorteando=false;cols=[];usadas=[];atual=null;rot=0;
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  svg.style.transition='none';svg.style.transform='rotate(0deg)';
+  construir();desenhar();
+}
+$('reiniciar').onclick=()=>{if(confirm('Reiniciar o jogo?'))reiniciar()};
+$('kwy').onchange=e=>{letras=e.target.checked?ALF.filter(l=>!'KWY'.includes(l)):ALF;reiniciar()};
+
+let wl=null;
+async function manterTela(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')manterTela()});
+const vibrar=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let tempo=180,tint=null;
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function mostrarTempo(){const c=$('cron');c.textContent=fmt(tempo);c.classList.toggle('alerta',tempo<=20&&tempo>10);c.classList.toggle('final',tempo<=10)}
+function zerarTempo(){clearInterval(tint);tint=null;tempo=180;$('tbtn').textContent='▶ Iniciar 3 min';mostrarTempo()}
+function iniciarTempo(){
+  if(tint){clearInterval(tint);tint=null;$('tbtn').textContent='▶ Retomar';return}
+  if(tempo===0)tempo=180;
+  $('tbtn').textContent='⏸ Pausar';
+  mostrarTempo();
+  tint=setInterval(()=>{
+    tempo--;mostrarTempo();
+    if(tempo===20)dizer('Vinte segundos');
+    else if(tempo>=0&&tempo<=10)dizer(tempo===0?'Zero':String(tempo));
+    if(tempo<=0){clearInterval(tint);tint=null;tempo=0;vibrar([400,150,400,150,600]);$('tbtn').textContent='↻ Reiniciar 3 min'}
+  },1000);
+}
+$('tbtn').onclick=iniciarTempo;
+$('qtd').onchange=()=>{if(!atual&&!girando&&!sorteando)cols=cols.slice(0,+$('qtd').value);desenhar()};
+construir();carregarVozes();desenhar();
+</script>
+</body>
+</html>
